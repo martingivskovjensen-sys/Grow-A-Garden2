@@ -1,0 +1,58 @@
+{
+  "seeds": [
+    {
+      "name": "<1515391593769730139> **** Carrot",
+      "quantity": 3
+    },
+    {
+      "name": "<1515391598123421826> **** Strawberry",
+      "quantity": 5
+    },
+    {
+      "name": "<1515391620030398637> **** Blueberry",
+      "quantity": 1
+    },
+    {
+      "name": "<1515391596567462030> **** Tulip",
+      "quantity": 3
+    },
+    {
+      "name": "<1515391611347927150> **** Apple",
+      "quantity": 1
+    },
+    {
+      "name": "<1515391592754839612> **** Bamboo",
+      "quantity": 8
+    },
+    {
+      "name": "<1515391637616853084> **** Corn",
+      "quantity": 1
+    },
+    {
+      "name": "<1515391614409773309> **** Coconut",
+      "quantity": 1
+    },
+    {
+      "name": "<1515391595535663296> **** Dragon Fruit",
+      "quantity": 1
+    }
+  ],
+  "gear": [
+    {
+      "name": "<1515348872862367774> **** Common Watering Can",
+      "quantity": 2
+    },
+    {
+      "name": "<1515348901748805652> **** Uncommon Sprinkler",
+      "quantity": 1
+    },
+    {
+      "name": "<1515348898963525713> **** Trowel",
+      "quantity": 3
+    },
+    {
+      "name": "<1515348909344559335> **** Gnome",
+      "quantity": 4
+    }
+  ]
+}

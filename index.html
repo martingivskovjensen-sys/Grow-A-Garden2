@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAG2 Stock Predictor — Grow a Garden 2</title>
+  <meta name="description" content="Predict the next stock restock in Grow a Garden 2. Live countdown, probability-based predictions for Seeds, Gear & Props shops.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+</head>
+<body>
+
+  <!-- Background Effects -->
+  <div class="bg-blob bg-blob--1"></div>
+  <div class="bg-blob bg-blob--2"></div>
+  <div class="bg-particles" id="bg-particles"></div>
+
+  <div class="app-container">
+
+    <!-- ── HEADER ── -->
+    <header class="header">
+      <div class="header__icon">🌱</div>
+      <h1 class="header__title">GAG2 Stock Predictor</h1>
+      <p class="header__subtitle">Probability-based predictions for Grow a Garden 2 shop restocks</p>
+    </header>
+
+    <!-- ── COUNTDOWN ── -->
+    <section class="countdown-section" id="countdown-section">
+      <div class="countdown__label">Next Restock In</div>
+      <div class="countdown__timer" id="countdown-timer">--:--</div>
+      <div class="countdown__status" id="countdown-status">Syncing timer...</div>
+      <div class="countdown__progress-bar">
+        <div class="countdown__progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- ── SHOP TABS ── -->
+    <nav class="shop-tabs" id="shop-tabs">
+      <button class="shop-tab active" data-shop="seeds" id="tab-seeds">🌱 Seeds</button>
+      <button class="shop-tab" data-shop="gear" id="tab-gear">⚙️ Gear</button>
+      <button class="shop-tab" data-shop="props" id="tab-props">🎨 Props</button>
+    </nav>
+
+    <!-- ── PREDICTIONS ── -->
+    <section class="prediction-panel" id="prediction-panel">
+      <div class="prediction-panel__header">
+        <h2 class="prediction-panel__title" id="prediction-title">🌱 Seed Shop Prediction</h2>
+        <div class="prediction-panel__actions">
+          <button class="settings-btn" id="import-btn" title="Paste Discord Log">📋</button>
+          <button class="settings-btn" id="settings-btn" title="API Sync Settings">⚙️</button>
+          <button class="predict-btn" id="predict-btn">
+            🎲 Predict Next Stock
+          </button>
+        </div>
+      </div>
+      <div class="items-grid" id="items-grid">
+        <!-- Items render here -->
+      </div>
+      
+      <!-- AI Pattern Predictor / Guess Subpanel -->
+      <div class="ai-pattern-guess-box" id="ai-pattern-guess-box" style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--border-subtle);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="font-family: 'Outfit', sans-serif; font-size: 16px; color: var(--accent-green); display: flex; align-items: center; gap: 8px; margin: 0;">
+            🤖 AI Next Stock Guess (Markov Model)
+          </h3>
+          <span id="ai-learning-status" style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Learning Status: Self-Training</span>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.4;">
+          Based on the current stock above, the self-learning AI analyzed past restock transition sequences and predicts the following items are most likely to spawn next:
+        </p>
+        <div id="ai-predicted-next-items" style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <!-- AI Guesses will render here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PREDICTION SANDBOX & TEST ARENA ── -->
+    <section class="sandbox-section">
+      <div class="sandbox-header">
+        <h2 class="sandbox-title">🎮 Prediction Sandbox & Test Arena</h2>
+        <p class="sandbox-subtitle">Test your instincts! Select up to 8 items, then run a test simulation or compare to a Discord log to see your prediction accuracy.</p>
+      </div>
+
+      <div class="sandbox-workspace">
+        <!-- Guesses Selection Grid -->
+        <div class="sandbox-column">
+          <div class="column-title">1. Select Guesses (<span id="guess-count" class="guess-count-badge">0</span>/8)</div>
+          <div class="sandbox-selection-grid" id="selection-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Action Panel & Results -->
+        <div class="sandbox-column sandbox-results-panel">
+          <div class="column-title">2. Test & Results</div>
+
+          <div class="sandbox-actions">
+            <button class="sandbox-btn sandbox-btn--sim" id="sandbox-test-sim">
+              🎲 Roll Simulated Stock
+            </button>
+            <button class="sandbox-btn sandbox-btn--paste" id="sandbox-test-paste">
+              📋 Paste Discord Log
+            </button>
+            <button class="sandbox-btn" id="sandbox-autofill-ai" style="background: rgba(60, 239, 139, 0.1); border: 1px solid var(--accent-green); color: var(--accent-green); cursor: pointer;">
+              🤖 Autofill AI Guesses
+            </button>
+          </div>
+
+          <div id="sandbox-results-display" class="sandbox-results-display" style="display: none;">
+            <div class="result-score-card">
+              <div class="result-score-val" id="result-score-percent">0%</div>
+              <div class="result-score-label" id="result-score-text">0 out of 8 correct</div>
+            </div>
+            <div class="result-feedback" id="result-feedback">Select items to start!</div>
+
+            <div class="result-comparison">
+              <h4>Restock Outcome vs Your Guesses:</h4>
+              <div class="comparison-tags" id="comparison-tags">
+                <!-- Match items will render here -->
+              </div>
+            </div>
+          </div>
+
+          <div id="sandbox-paste-input-container" class="sandbox-paste-input-container" style="display: none;">
+            <textarea id="sandbox-paste-text" class="form-input" rows="4" placeholder="Paste Discord log containing actual stock here..."></textarea>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button class="btn btn--secondary" id="sandbox-cancel-paste" style="padding: 6px 12px; font-size: 12px;">Cancel</button>
+              <button class="btn btn--primary" id="sandbox-submit-paste" style="padding: 6px 12px; font-size: 12px;">Compare Guesses</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HISTORY ── -->
+    <section class="history-section">
+      <button class="history-toggle" id="history-toggle">
+        <span>📜 Prediction History</span>
+        <span class="history-toggle__arrow" id="history-arrow">▼</span>
+      </button>
+      <div class="history-content" id="history-content">
+        <div style="padding: 0 28px 12px; text-align: right;">
+          <button class="clear-history-btn" id="clear-history">Clear History</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <!-- History entries render here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RARITY GUIDE ── -->
+    <section class="rarity-guide">
+      <button class="rarity-guide__toggle" id="rarity-toggle">
+        <span>📊 Rarity & Spawn Chance Guide</span>
+        <span class="history-toggle__arrow" id="rarity-arrow">▼</span>
+      </button>
+      <div class="rarity-guide__content" id="rarity-content">
+        <div class="rarity-guide-tabs">
+          <button class="rarity-subtab active" id="rarity-tab-grouped">Grouped Average</button>
+          <button class="rarity-subtab" id="rarity-tab-individual">🤖 AI Item Intelligence</button>
+        </div>
+
+        <table class="rarity-table" id="rarity-table-grouped-content">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Rarity</th>
+              <th>Items</th>
+              <th style="width: 100px; text-align: center;">Avg. Chance</th>
+            </tr>
+          </thead>
+          <tbody id="rarity-table-body">
+            <!-- Built by JS -->
+          </tbody>
+        </table>
+
+        <div id="rarity-table-individual-content" style="display: none; padding: 12px 0;">
+          <table class="rarity-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Category</th>
+                <th style="text-align: center; width: 120px;">Default Chance</th>
+                <th style="text-align: center; width: 120px;">Learned Chance</th>
+                <th style="text-align: center; width: 120px;">Observations</th>
+              </tr>
+            </thead>
+            <tbody id="individual-table-body">
+              <!-- Built by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer class="footer">
+      <p>GAG2 Stock Predictor — Uses probability simulation, not live game data.</p>
+      <p style="margin-top: 4px;">Stock is randomized server-side. Predictions are estimates, not guarantees. ✌️</p>
+    </footer>
+
+  </div>
+
+  <!-- ── SETTINGS MODAL ── -->
+  <div class="modal" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🔧 API Sync Settings</h3>
+        <button class="close-modal-btn" id="close-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Mode</label>
+          <div class="toggle-group">
+            <button class="toggle-option active" id="mode-sim">Seeded Simulation</button>
+            <button class="toggle-option" id="mode-live">Live API Sync</button>
+          </div>
+        </div>
+        
+        <div id="live-settings-fields" style="display: none;">
+          <div class="form-group">
+            <label for="api-type">API Connection Type</label>
+            <select id="api-type" class="form-input">
+              <option value="websocket">WebSocket (WSS)</option>
+              <option value="http">HTTP GET (JSON)</option>
+              <option value="discord">Discord Channel API</option>
+            </select>
+          </div>
+          
+          <div class="form-group" id="url-field">
+            <label for="api-url">API Endpoint URL</label>
+            <input type="text" id="api-url" class="form-input" placeholder="e.g., wss://ws.growagardenpro.com">
+            <p class="input-help">Enter the WebSocket or HTTP URL of your GAG2 stock tracker bot.</p>
+          </div>
+
+          <div class="form-group" id="discord-fields" style="display: none;">
+            <label for="discord-channel">Discord Channel ID</label>
+            <input type="text" id="discord-channel" class="form-input" placeholder="e.g., 123456789012345678">
+            <br><br>
+            <label for="discord-token">Discord Auth Token</label>
+            <input type="password" id="discord-token" class="form-input" placeholder="Paste Discord Account or Bot Token">
+            <p class="input-help">Your token is stored safely in your browser's localStorage and is only sent directly to Discord via a secure CORS proxy.</p>
+          </div>
+
+          <div class="form-group">
+            <button class="test-api-btn" id="test-api">⚡ Test Connection</button>
+            <span id="test-status" class="test-status"></span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--secondary" id="cancel-settings">Cancel</button>
+        <button class="btn btn--primary" id="save-settings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── IMPORT MODAL ── -->
+  <div class="modal" id="import-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📋 Paste Discord Log</h3>
+        <button class="close-modal-btn" id="close-import">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="discord-log">Discord Message Content</label>
+          <textarea id="discord-log" class="form-input" rows="8" placeholder="Paste the stock update text from Discord here (e.g., from Kiro or gaghub)..." style="font-family: monospace; font-size: 12px;"></textarea>
+          <p class="input-help">Tip: You can copy and paste the entire Discord message containing both Seeds and Gear. The parser automatically finds and resolves the stock for the current tab.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn--secondary" id="cancel-import">Cancel</button>
+        <button class="btn btn--primary" id="submit-import">Import Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
